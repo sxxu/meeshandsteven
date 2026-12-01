@@ -8,20 +8,22 @@
   <title>Michelle Chuang &amp; Steven Xu</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500&family=Parisienne&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500&display=swap">
   <style>
     :root {
       color-scheme: light; background: #93c8fe; color: #fff;
       font-family: Georgia, 'Times New Roman', serif;
       --serif: 'Cormorant Garamond', 'TeX Gyre Pagella', Georgia, 'Times New Roman', serif;
-      --script: 'Parisienne', 'Snell Roundhand', 'Apple Chancery', 'Segoe Script', cursive;
     }
     * { box-sizing: border-box; }
     body { margin: 0; background: #93c8fe; }
     .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
     [hidden] { display: none !important; }
 
-    .top, .bottom { text-align: center; font-family: var(--serif); color: #fff; text-shadow: 0 1px 12px rgba(20, 45, 90, .34); }
+    /* Colours for text on the page; the wide-screen "paper" pane overrides them. */
+    :root { --ink: #fff; --ink-soft: rgba(255, 255, 255, .9); --rule: rgba(255, 255, 255, .6); --glow: 0 1px 12px rgba(20, 45, 90, .34); }
+
+    .top, .bottom { text-align: center; font-family: var(--serif); color: var(--ink); text-shadow: var(--glow); }
     .top h1, .top p, .bottom p { margin: 0; font-weight: 500; }
     /* Higher specificity than the reset above, so the auto side-margins actually center these. */
     .top .names { margin: 0 auto; }
@@ -30,28 +32,19 @@
     .when  { letter-spacing: .12em; line-height: 1.4; }
     .where { letter-spacing: .14em; line-height: 1.4; margin-top: .12em !important; }
 
-    /* The sky-colored bands continue the photo's own sky: the extension image is anchored to the
-       photo edge, with a matching flat far-sky colour filling the rest of the band. */
-    .top    { background-repeat: no-repeat; background-size: 100% auto; background-position: center bottom; }
-    .bottom { background-repeat: no-repeat; background-size: 100% auto; background-position: center top; }
+    .media { margin: 0; }
+    .media img { display: block; width: 100%; height: 100%; object-fit: cover; }
 
-    /* Photo: full-bleed, top rows cropped so its top edge meets the sky-top image's bottom edge. */
-    .photo { overflow: hidden; }
-    .photo img { display: none; width: 100%; height: auto; }
-    .bg { display: none; }   /* single seamless sky+photo image, used on phones only */
-
-    /* ---------- Phones and other tall screens: portrait photo ---------- */
+    /* ---------- Phones and other tall screens: one screen, photo behind the text ---------- */
     @media (orientation: portrait) {
       /* One screen, no scroll. A single seamless image fills the viewport (cover), with the
-         text overlaid on its sky at top and bottom — no separate bands to mismatch, and the
-         hands are never cut because cover-fit always shows the full width. */
+         text overlaid on its sky at top and bottom; cover-fit always shows the full width. */
       html, body { height: 100vh; height: 100svh; overflow: hidden; overscroll-behavior: none; }
-      .hero { position: relative; height: 100vh; height: 100svh; overflow: hidden;
-              display: flex; flex-direction: column; justify-content: space-between; }
-      .bg { display: block; position: absolute; inset: 0; width: 100%; height: 100%;
-            object-fit: cover; object-position: 50% 43%; z-index: 0; }
-      .photo { display: none; }
-      .top, .bottom { position: relative; z-index: 1; background: none; }
+      .site  { position: relative; height: 100vh; height: 100svh; overflow: hidden; }
+      .media { position: absolute; inset: 0; z-index: 0; }
+      .media img { object-position: 50% 43%; }
+      .content { position: relative; z-index: 1; height: 100%; }
+      .panel-home { height: 100%; display: flex; flex-direction: column; justify-content: space-between; }
       .top    { padding: 22px 36px 0; }
       .bottom { padding: 0 18px 24px; }
       .names { font-size: 44px; max-width: 94%; }               /* auto-fit shrinks to one wide line */
@@ -62,59 +55,67 @@
       .countdown::before { margin-bottom: 14px; }
     }
 
-    /* ---------- Laptops and other wide screens: landscape photo ---------- */
+    /* ---------- Laptops and other wide screens: two panes ---------- */
     @media (orientation: landscape) {
-      /* Fill at least the window: the bottom sky band stretches, so there is never a bare strip below. */
-      .hero   { min-height: 100vh; display: flex; flex-direction: column; }
-      .top    { flex: 0 0 auto; background-color: #1b52a3; background-image: url(sky-top-landscape.jpg); padding: clamp(40px, 7vh, 90px) 24px clamp(26px, 4vh, 48px); }
-      .bottom { flex: 1 0 auto; background-color: #93c8fe; background-image: url(sky-bottom-landscape.jpg); padding: clamp(28px, 4vh, 52px) 24px clamp(40px, 7vh, 72px); }
-      /* Complete photo (1448×906). Its top/bottom edges fade into the sky bands, which continue its own sky texture. */
-      .photo  { flex: 0 0 auto; aspect-ratio: 1448 / 906; position: relative; z-index: 1; margin: -32px 0;
-                -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 32px, #000 calc(100% - 32px), transparent 100%);
-                        mask-image: linear-gradient(to bottom, transparent 0, #000 32px, #000 calc(100% - 32px), transparent 100%); }
-      .photo img.l { display: block; }
-      /* Sizes scale with the window width, with sensible floors and caps. */
-      .names  { font-size: clamp(34px, 4vw, 104px); max-width: 92%; }
-      .when   { font-size: clamp(18px, 1.8vw, 40px); }
-      .where  { font-size: clamp(15px, 1.46vw, 33px); }
-      .number { font-size: clamp(22px, 2.2vw, 48px); }
+      /* Left: the portrait photo, pinned while the right side scrolls (once there is more to scroll).
+         Right: one full-height panel per page; today there is just the home panel. */
+      .site  { display: grid; grid-template-columns: minmax(0, 42fr) minmax(0, 58fr); min-height: 100vh; }
+      .media { position: sticky; top: 0; height: 100vh; }
+      .media img { object-position: 50% 46%; }
+      .content { min-width: 0; background: var(--pane); }
+      .panel { min-height: 100vh; padding: clamp(40px, 8vh, 96px) clamp(28px, 5vw, 96px); }
+      .panel-home { display: flex; flex-direction: column; justify-content: center; gap: clamp(22px, 5vh, 56px); }
+      .names  { font-size: clamp(30px, 3.5vw, 84px); max-width: 100%; }
+      .when   { font-size: clamp(17px, 1.7vw, 38px); }
+      .where  { font-size: clamp(14px, 1.3vw, 30px); }
+      .number { font-size: clamp(22px, 2.3vw, 50px); }
+      .unit   { font-size: clamp(11px, .8vw, 15px) !important; }
+      .countdown { width: min(100%, 30vw, 560px) !important; padding-top: clamp(14px, 2.4vh, 26px) !important; }
+      .countdown::before { margin-bottom: clamp(14px, 2.4vh, 26px) !important; }
+
+      /* Right pane: warm off-white with navy text and a ribbon-red rule. */
+      :root { --pane: #f7f2ea; --ink: #1d3c6e; --ink-soft: #536f99; --rule: #c4252f; --glow: none; }
     }
 
-    .countdown { width: min(100%, 460px); margin: 0 auto; padding: 18px 20px 0; text-align: center; font-family: Georgia, 'Times New Roman', serif; }
-    .countdown::before { content: ""; display: block; width: 40px; height: 1px; background: rgba(255, 255, 255, .6); margin: 0 auto 18px; }
+    .countdown { width: min(100%, 460px); margin: 0 auto; padding: 18px 20px 0; text-align: center; font-family: Georgia, 'Times New Roman', serif; color: var(--ink); }
+    .countdown::before { content: ""; display: block; width: 40px; height: 1px; background: var(--rule); margin: 0 auto 18px; }
     .clock { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; font-variant-numeric: tabular-nums; }
     .number { display: block; line-height: 1; }
-    .unit { display: block; font: 12px/1.6 Arial, sans-serif; letter-spacing: 1.5px; text-transform: uppercase; margin-top: 8px; color: rgba(255, 255, 255, .9); }
+    .unit { display: block; font: 12px/1.6 Arial, sans-serif; letter-spacing: 1.5px; text-transform: uppercase; margin-top: 8px; color: var(--ink-soft); }
   </style>
 </head>
 <body>
-  <main>
-    <header class="hero">
-      <img class="bg" src="hero-portrait-full.jpg" fetchpriority="high" decoding="async"
+  <!-- Site shell. Phones: the photo fills the screen behind the text. Wide screens: two panes,
+       the photo pinned on the left and the content on the right. More pages slot in later as extra
+       <section class="panel"> blocks inside .content (scrolling past the pinned photo), and a
+       <nav class="tabs"> can sit at the top of .content. -->
+  <div class="site">
+    <figure class="media">
+      <img class="bg" src="hero-portrait-full.jpg" width="1024" height="2760" fetchpriority="high" decoding="async"
         alt="Two hands reach toward each other against a clear blue sky: one offering an open ring box, the other a bouquet of white flowers tied with a red ribbon.">
-      <section class="top">
-        <h1 class="names" id="names">Michelle Chuang &amp; Steven Xu</h1>
-      </section>
-      <div class="photo">
-        <img class="l" src="hero-landscape.jpg" width="1448" height="906" fetchpriority="high" decoding="async"
-          alt="Two hands reach toward each other against a clear blue sky: one offering an open ring box, the other a bouquet of white flowers tied with a red ribbon.">
-      </div>
-      <section class="bottom">
-        <p class="when" id="when">September 17–19, 2027</p>
-        <p class="where" id="where">Point Reyes, California</p>
-        <div class="countdown" id="countdown">
-          <h2 class="sr-only" id="countdown-title">Counting down to our wedding weekend</h2>
-          <div class="clock" role="timer" aria-label="Time remaining until September 17, 2027 at 5 p.m. Pacific">
-            <div><span class="number" id="days">—</span><span class="unit">Days</span></div>
-            <div><span class="number" id="hours">—</span><span class="unit">Hours</span></div>
-            <div><span class="number" id="minutes">—</span><span class="unit">Minutes</span></div>
-            <div><span class="number" id="seconds">—</span><span class="unit">Seconds</span></div>
+    </figure>
+    <main class="content">
+      <section class="panel panel-home" id="home" aria-labelledby="names">
+        <div class="top">
+          <h1 class="names" id="names">Michelle Chuang &amp; Steven Xu</h1>
+        </div>
+        <div class="bottom">
+          <p class="when" id="when">September 17–19, 2027</p>
+          <p class="where" id="where">Point Reyes, California</p>
+          <div class="countdown" id="countdown">
+            <h2 class="sr-only" id="countdown-title">Counting down to our wedding weekend</h2>
+            <div class="clock" role="timer" aria-label="Time remaining until September 17, 2027 at 5 p.m. Pacific">
+              <div><span class="number" id="days">—</span><span class="unit">Days</span></div>
+              <div><span class="number" id="hours">—</span><span class="unit">Hours</span></div>
+              <div><span class="number" id="minutes">—</span><span class="unit">Minutes</span></div>
+              <div><span class="number" id="seconds">—</span><span class="unit">Seconds</span></div>
+            </div>
+            <noscript><p style="margin:16px 0 0;font:12px Arial,sans-serif">Enable JavaScript to see the live countdown.</p></noscript>
           </div>
-          <noscript><p style="margin:16px 0 0;font:12px Arial,sans-serif;color:#fff">Enable JavaScript to see the live countdown.</p></noscript>
         </div>
       </section>
-    </header>
-  </main>
+    </main>
+  </div>
   <script>
     const $ = id => document.getElementById(id);
     const names = $('names');
